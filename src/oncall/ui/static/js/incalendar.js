@@ -6,8 +6,8 @@
           controls: ['month', 'week'],
           currentView: 'month',
           currentViewRoles: null,
-          days: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-          daysShort: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+          days: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+          daysShort: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
           dateFormat: 'YYYY/M/D',
           datePickerClass: 'inc-date-picker',
           displayDateFormat: 'M/D/YYYY',
@@ -485,8 +485,9 @@
       return date.daysInMonth();
     },
     getFirstDay: function (date) {
-      var date = date || this.options.today;
-      return date.clone().startOf('month').day();
+        var date = date || this.options.today;
+        var day = date.clone().startOf('month').day();
+        return day === 0 ? 6 : day - 1;
     },
     getLastDay: function (date) {
       var date = date || this.options.today;
@@ -1511,7 +1512,8 @@
 
                 for (var i = 0, item; i < self.options.roles.length; i++) {
                   item = self.options.roles[i].name;
-                  options += '<option value="' + item + '"' + (evt.role === item ? 'selected' : '') + '>' + item + '</option>';
+                  var roleDisplayName = self.options.roles[i].display_name;
+                  options += '<option value="' + item + '"' + (evt.role === item ? 'selected' : '') + '>' + roleDisplayName + '</option>';
                 }
 
                 return options;
