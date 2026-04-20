@@ -134,8 +134,8 @@ def on_get(req, resp, team):
     allowed_users = {user['name'] for roster in roster.values() for user in roster['users']}
 
     if len(allowed_users) > 0:
-        query = 'SELECT id FROM `user` WHERE `name` IN %s' % (tuple(allowed_users),)
-        cursor.execute(query)
+        query = 'SELECT id FROM `user` WHERE `name` IN %s'
+        cursor.execute(query, (tuple(allowed_users),))
         allowed_users = {row['id'] for row in cursor}
     else:
         allowed_users = set()
@@ -162,7 +162,7 @@ def on_get(req, resp, team):
             JOIN `schedule` ON `schedule`.`id` = `event`.`schedule_id`
             JOIN `roster` ON `roster`.`id` = `schedule`.`roster_id`
             WHERE UNIX_TIMESTAMP() BETWEEN `event`.`start` AND `event`.`end`'''
-        current_query += ' AND `user`.`id` IN %s' % (tuple(allowed_users),)
+        current_query += ' AND `user`.`id` IN %s' % cursor.mogrify('%s', (tuple(allowed_users),))
         team_where = '`team`.`id` = %s'
         cursor.execute('''SELECT `subscription_id`, `role_id` FROM `team_subscription`
                         JOIN `team` ON `team_id` = `team`.`id`
