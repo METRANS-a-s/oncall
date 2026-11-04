@@ -64,12 +64,13 @@ class Authenticator:
 
         ldap_config = self.get_ldap_config(config, ldap_domain)
 
-        if ldap_config['cert_path'] is not None and ldap_config['cert_path'] != '':
-            logger.info("Setting LDAP TLS CA Cert File to %s", ldap_config['cert_path'])
-            ldap.set_option(ldap.OPT_X_TLS_CACERTFILE, ldap_config['cert_path'])
-
         connection = ldap.initialize(ldap_config['ldap_url'])
         connection.set_option(ldap.OPT_REFERRALS, 0)
+
+        if ldap_config['cert_path'] is not None and ldap_config['cert_path'] != '':
+            logger.info("Setting LDAP TLS CA Cert File to %s", ldap_config['cert_path'])
+            connection.set_option(ldap.OPT_X_TLS_CACERTFILE, ldap_config['cert_path'])
+            connection.set_option(ldap.OPT_X_TLS_NEWCTX, 0)
         attrs = ['dn'] + list(ldap_config['attrs'].values())
         ldap_contacts = {}
 
