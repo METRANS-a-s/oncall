@@ -1,6 +1,7 @@
 # Copyright (c) LinkedIn Corporation. All rights reserved. Licensed under the BSD-2 Clause license.
 # See LICENSE in the project root for license information.
 import ldap
+import ldap.filter
 from oncall import db
 import os
 import logging
@@ -82,9 +83,11 @@ class Authenticator:
             if ldap_config['bind_user']:
                 # use search filter to find DN of username
                 connection.simple_bind_s(ldap_config['bind_user'], ldap_config['bind_password'])
-                sfilter = ldap_config['search_filter'] % username
+                sfilter = ldap_config['search_filter'] % ldap.filter.escape_filter_chars(username)
                 result = connection.search_s(ldap_config['base_dn'], ldap.SCOPE_SUBTREE, sfilter, attrs)
-                if len(result) < 1:
+                result = [entry for entry in result if entry[0] is not None]
+                if not result:
+                    logger.warning("user %s not found in ldap domain %s", username, ldap_domain)
                     return False
                 auth_user = result[0][0]
                 ldap_attrs = result[0][1]
